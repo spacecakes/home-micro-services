@@ -180,6 +180,9 @@ http:
     plex:
       rule: 'Host(`watch.lundmark.tech`)'
       service: plex
+      entryPoints:
+        - websecure
+        - public
 
     # UPS
     eaton-ups:

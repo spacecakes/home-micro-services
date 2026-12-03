@@ -10,6 +10,7 @@ metrics:
 entryPoints:
   web:
     address: ':80'
+    asDefault: true
     http:
       redirections:
         entryPoint:
@@ -17,6 +18,7 @@ entryPoints:
           scheme: https
   websecure:
     address: ':443'
+    asDefault: true
     http:
       middlewares:
         - 'default-headers@file'
@@ -26,6 +28,14 @@ entryPoints:
           - main: 'lundmark.tech'
             sans:
               - '*.lundmark.tech'
+  # Forwarded from WAN 443: only routers that list this entrypoint are reachable from outside
+  public:
+    address: ':8443'
+    http:
+      middlewares:
+        - 'default-headers@file'
+      tls:
+        certResolver: letsencrypt
 
 providers:
   docker:
