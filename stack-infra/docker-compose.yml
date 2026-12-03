@@ -30,6 +30,19 @@ services:
     depends_on:
       - dockerproxy
 
+  # Public ingress: only the hostnames set on the tunnel in Cloudflare reach Traefik
+  cloudflared:
+    <<: *common
+    container_name: cloudflared
+    image: cloudflare/cloudflared:latest
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN}
+    labels:
+      - 'traefik.enable=false'
+    depends_on:
+      - traefik
+
   # Docker management
   dockerproxy:
     <<: *common
