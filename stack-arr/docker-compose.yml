@@ -48,10 +48,10 @@ services:
     container_name: aurral
     image: ghcr.io/lklynet/aurral:latest
     environment:
-      - DOWNLOAD_FOLDER=/app/downloads
+      - LIBRARY_FOLDER=/app/downloads
     volumes:
       - /mnt/downloads:/app/downloads
-      - /srv/docker/stack-arr/data/aurral:/app/backend/data
+      - /srv/docker/stack-arr/data/aurral:/config
     labels:
       - 'traefik.docker.network=traefik-proxy'
       - 'traefik.enable=true'
