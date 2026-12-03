@@ -46,3 +46,13 @@ certificatesResolvers:
         resolvers:
           - '1.1.1.1:53'
           - '1.0.0.1:53'
+
+# Tunnel requests come from cloudflared; Cf-Connecting-Ip holds the visitor IP
+accessLog:
+  filePath: /logs/access.log
+  format: json
+  fields:
+    headers:
+      names:
+        Cf-Connecting-Ip: keep
+        User-Agent: keep

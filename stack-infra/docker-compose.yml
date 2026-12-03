@@ -25,6 +25,7 @@ services:
       CLOUDFLARE_DNS_API_TOKEN: ${CLOUDFLARE_API_TOKEN}
     volumes:
       - /srv/docker/stack-infra/data/traefik/letsencrypt:/letsencrypt
+      - /srv/docker/stack-infra/data/traefik/logs:/logs
       - /srv/docker/stack-infra/traefik/traefik.yml:/traefik.yml:ro
       - /srv/docker/stack-infra/traefik:/traefik-config:ro
     depends_on:
