@@ -101,7 +101,7 @@ heard back from the router.
 
 | Task name | Create > | Schedule | User-defined script |
 | --- | --- | --- | --- |
-| DHCP watchdog | Scheduled Task > User-defined script | Daily, repeat **every 5 minutes** | `/volume1/docker/scripts/dhcp-watchdog.sh` |
+| DHCP watchdog | Scheduled Task > User-defined script | Daily, repeating (e.g. every 30 minutes) | `/volume1/docker/scripts/dhcp-watchdog.sh` |
 
 It expects the repository at `/volume1/docker` like `ts.sh`. It only watches
 `eth0`; change `iface` at the top for another port.
