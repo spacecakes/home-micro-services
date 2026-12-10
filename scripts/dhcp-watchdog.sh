@@ -1,20 +1,21 @@
 #!/bin/bash
 
-# DHCP watchdog for Synology NAS. Run as root from Task Scheduler every 5 minutes.
+# DHCP watchdog for Synology NAS. Run as root from Task Scheduler, e.g. every 30 minutes.
 #
 # DSM's patched dhclient falls back to a 169.254.x.x address when the DHCP
-# server does not answer (e.g. while the router reboots), and never gets a
-# lease again by itself. Only a dhclient restart recovers, which DSM does on
+# server does not answer (e.g. while the router reboots for an update), and
+# never gets a lease again by itself. Only a dhclient restart recovers, which DSM does on
 # link up, so a router reboot that keeps the link up leaves the NAS offline.
 #
 # When the interface has link but no routable address, this dumps the network
 # and dhclient state to $dump_dir, restarts dhclient, and logs the outcome to
 # Log Center (tag dhcp-watchdog).
 #
-#   DRY_RUN=1 dhcp-watchdog.sh   write a state dump, restart nothing
+#   dhcp-watchdog.sh [iface]             watch iface (default eth0; ovs_ethN with VMM)
+#   DRY_RUN=1 dhcp-watchdog.sh [iface]   write a state dump, restart nothing
 
 PATH=/usr/bin:/bin:/usr/sbin:/sbin
-iface=eth0
+iface=${1:-eth0}
 dump_dir=/var/log/dhcp-watchdog
 
 routable_ip() {

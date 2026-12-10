@@ -87,11 +87,12 @@ Restarts DSM's DHCP client when the NAS has link but only a 169.254.x.x
 address.
 
 Why it exists: when the router does not answer DHCP, for example while it
-reboots after a firmware update, DSM's patched dhclient falls back to a
-link-local address and never gets a lease again by itself. DSM restarts
-dhclient on link up, so the NAS recovers only if the router reboot also drops
-the link at the right moment. Otherwise it stays offline until someone reboots
-it. The NAS logs show this happening on two networks (17 hours offline twice),
+reboots after a nightly UniFi firmware update, DSM's patched dhclient falls
+back to a link-local address and never gets a lease again by itself. DSM
+restarts dhclient on link up, so the NAS recovers only if the fallback happens
+while the link is down. If it happens after the link is back, the NAS stays
+offline until someone reboots it. The NAS logs show both outcomes on the same
+night on two units (one back in 20 seconds, the other offline for 17 hours),
 and every recovery without a reboot came right after a dhclient restart.
 
 Before each restart the script writes the network and dhclient state to
@@ -101,10 +102,12 @@ heard back from the router.
 
 | Task name | Create > | Schedule | User-defined script |
 | --- | --- | --- | --- |
-| DHCP watchdog | Scheduled Task > User-defined script | Daily, repeating (e.g. every 30 minutes) | `/volume1/docker/scripts/dhcp-watchdog.sh` |
+| DHCP watchdog | Scheduled Task > User-defined script | Daily, repeating (e.g. every 30 minutes) | `/volume1/docker/scripts/dhcp-watchdog.sh [iface]` |
 
-It expects the repository at `/volume1/docker` like `ts.sh`. It only watches
-`eth0`; change `iface` at the top for another port.
+It expects the repository at `/volume1/docker` like `ts.sh`. `iface` is the
+LAN interface and defaults to `eth0`. With Virtual Machine Manager installed,
+DSM moves the address to an Open vSwitch bridge, so pass `ovs_ethN` instead
+(the interface that holds the address in `ip -4 addr`).
 
 ### Checking
 
