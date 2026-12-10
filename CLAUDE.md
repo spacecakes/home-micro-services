@@ -55,7 +55,7 @@ The only `access_control` rule lets the `kuma` service account (Uptime Kuma) in 
 
 ### Uptime Kuma monitors
 
-Kuma runs on the NAS (`stack-agents`). Pushover is the only notification; every new monitor needs it attached. Monitors for services behind Authelia must use basic auth with the `kuma` user (copy the credentials from an existing monitor), HEAD, max redirects 0, and a health path that answers HEAD with 2xx (`/ping` for *arr apps, `/api/system/ping` Bazarr, `/status` Tautulli, `/healthz` AdGuard Sync). Without credentials the monitor gets Authelia's redirect instead of the app and creates a Redis session per check. Never expose backend ports as a monitoring workaround — that bypasses Authelia.
+Kuma runs on the NAS (`stack-agents`). Pushover is the only notification; every new monitor needs it attached. Monitors for services behind Authelia must use basic auth with the `kuma` user (copy the credentials from an existing monitor), HEAD, max redirects 0, and a health path that answers HEAD with 2xx (`/ping` for *arr apps, `/api/system/ping` Bazarr, `/status` Tautulli, `/healthz` AdGuard Sync). Exception: Glances 5 answers HEAD with 405 on every path, so its monitor uses GET `/healthz` (the old `/api/N/status` is gone). Without credentials the monitor gets Authelia's redirect instead of the app and creates a Redis session per check. Never expose backend ports as a monitoring workaround — that bypasses Authelia.
 
 Editing monitors directly in `kuma.db` (SQLite, WAL): stop the container first (Kuma caches monitors in memory and overwrites edits), `PRAGMA wal_checkpoint(TRUNCATE)`, back up, edit, start. Avoid full scans of the `heartbeat` table while Kuma is running. History retention is 30 days (Settings → Monitor History).
 
