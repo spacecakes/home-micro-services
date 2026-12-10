@@ -81,6 +81,41 @@ sudo /volume1/docker/scripts/ts.sh watchdog
 Set `update_args="--dry-run"` at the top of `ts.sh` to test `update` without
 installing anything.
 
+## DHCP watchdog on Synology (`dhcp-watchdog.sh`)
+
+Restarts DSM's DHCP client when the NAS has link but only a 169.254.x.x
+address.
+
+Why it exists: when the router does not answer DHCP, for example while it
+reboots after a firmware update, DSM's patched dhclient falls back to a
+link-local address and never gets a lease again by itself. DSM restarts
+dhclient on link up, so the NAS recovers only if the router reboot also drops
+the link at the right moment. Otherwise it stays offline until someone reboots
+it. The NAS logs show this happening on two networks (17 hours offline twice),
+and every recovery without a reboot came right after a dhclient restart.
+
+Before each restart the script writes the network and dhclient state to
+`/var/log/dhcp-watchdog/` (newest 20 kept) and logs the outcome to Log
+Center, so the next incident shows whether dhclient was stuck, dead or never
+heard back from the router.
+
+| Task name | Create > | Schedule | User-defined script |
+| --- | --- | --- | --- |
+| DHCP watchdog | Scheduled Task > User-defined script | Daily, repeat **every 5 minutes** | `/volume1/docker/scripts/dhcp-watchdog.sh` |
+
+It expects the repository at `/volume1/docker` like `ts.sh`. It only watches
+`eth0`; change `iface` at the top for another port.
+
+### Checking
+
+- **Log Center > Logs > System**, filter on `dhcp-watchdog`, lists every
+  restart and whether the NAS got a lease.
+- `ls /var/log/dhcp-watchdog/` lists the state dumps.
+
+```sh
+sudo DRY_RUN=1 /volume1/docker/scripts/dhcp-watchdog.sh   # write a state dump, restart nothing
+```
+
 ## Quieter fans (`silence-fans.sh`)
 
 Rewrites DSM's **Quiet mode** fan curve (`DUAL_MODE_LOW` in
