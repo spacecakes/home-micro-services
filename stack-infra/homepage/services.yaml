@@ -99,11 +99,6 @@
         href: https://home.lundmark.tech/
         description: Smart home automation
         siteMonitor: https://home.lundmark.tech/
-    - Scrypted:
-        icon: scrypted.png
-        href: https://cameras.lundmark.tech/
-        description: Camera management
-        siteMonitor: https://cameras.lundmark.tech/
     - Homebridge:
         icon: homebridge.png
         href: https://homebridge.lundmark.tech/

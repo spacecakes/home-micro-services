@@ -164,13 +164,6 @@ http:
         - authelia
       service: homebridge
 
-    # Scrypted LXC (10.0.1.12)
-    scrypted:
-      rule: 'Host(`cameras.lundmark.tech`)'
-      middlewares:
-        - authelia
-      service: scrypted
-
     # Immich LXC (10.0.1.18)
     immich:
       rule: 'Host(`photos.lundmark.tech`)'
@@ -270,13 +263,6 @@ http:
         servers:
           - url: 'http://10.0.1.13:8581'
         passHostHeader: true
-
-    scrypted:
-      loadBalancer:
-        servers:
-          - url: 'https://10.0.1.12:10443'
-        passHostHeader: true
-        serversTransport: skip-verify@file
 
     homeassistant:
       loadBalancer:

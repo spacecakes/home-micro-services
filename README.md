@@ -44,7 +44,6 @@ Docker config is version-controlled in this repo AND container data rsynced to N
 | **FreshRSS LXC** (`10.0.1.29`) | FreshRSS |
 | **Guacamole LXC** (`10.0.1.27`) | Guacamole (remote desktop gateway) |
 | **Homebridge LXC** (`10.0.1.13`) | Homebridge |
-| **Scrypted LXC** (`10.0.1.12`) | Scrypted (cameras) |
 | **Home Assistant VM** (`10.0.1.7`) | HAOS |
 | **OpenClaw VM** (`10.0.1.9`) | AI assistant |
 | **Synology NAS** (`10.0.1.2`) | Uptime Kuma, Portainer agent, Dockge agent, Watchtower, iCloudPD |
