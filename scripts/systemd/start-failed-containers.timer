@@ -1,0 +1,9 @@
+[Unit]
+Description=Start containers whose last start failed, every minute
+
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec=1min
+
+[Install]
+WantedBy=timers.target

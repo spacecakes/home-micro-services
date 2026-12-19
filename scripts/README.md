@@ -140,3 +140,29 @@ again.
 DRY_RUN=1 /volume1/docker/scripts/silence-fans.sh   # show the diff, no root needed
 sudo /volume1/docker/scripts/silence-fans.sh        # apply
 ```
+
+## Start failed containers (`start-failed-containers.sh`)
+
+Starts each container on the Docker LXC whose last start failed. A systemd
+timer runs it every minute.
+
+Why it exists: Docker restarts a container that exits, but not one that never
+started. At boot, a container with an NFS volume fails to start when the LXC
+has no DHCP lease yet or the NAS is still booting, and it stays down. Docker
+records an error (`State.Error`) only when a start fails, never on a manual
+stop, so the script never starts a container that you stopped yourself.
+
+### Install
+
+On the Docker LXC, as root:
+
+```sh
+systemctl link /srv/docker/scripts/systemd/start-failed-containers.service
+systemctl enable --now /srv/docker/scripts/systemd/start-failed-containers.timer
+```
+
+### Checking
+
+- `journalctl -t start-failed-containers` lists each start and each failed
+  attempt with its error.
+- `systemctl list-timers start-failed-containers.timer` shows the next run.

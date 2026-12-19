@@ -1,0 +1,8 @@
+[Unit]
+Description=Start containers whose last start failed
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/srv/docker/scripts/start-failed-containers.sh

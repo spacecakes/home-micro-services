@@ -110,6 +110,8 @@ See each stack's `.env` for the specific variables used.
 
 NFS shares from the Synology NAS are mounted via Docker's native NFS volume driver, defined inline in each stack's `docker-compose.yml`. Naming convention: `nfs-{share}` (e.g. `nfs-media`, `nfs-music`, `nfs-photos-immich`). Requires `nfs-common` on the LXC.
 
+A container whose NFS volume fails to mount at boot (no DHCP lease yet, NAS still booting) never starts by itself. `scripts/start-failed-containers.sh` retries it every minute from a systemd timer; see `scripts/README.md`.
+
 Do NOT use `/etc/fstab` + host bind mounts on the Docker LXC. Bind mounts don't follow NFS remounts: if Docker starts before the NFS mount (the usual case with `bg,nofail`), containers pin to the empty stub dir and stay broken until manually restarted.
 
 ### Hardlinks and the single-mount layout
@@ -127,7 +129,7 @@ For `stack-agents` running on the NAS itself: bind-mount `/volume1/<share>` dire
 - **Data directories**: `/srv/docker/stack-*/data/` for persistent state
 - **Watchtower opt-out**: `com.centurylinklabs.watchtower.enable=false` on services needing manual control
 - **GPU passthrough**: Plex and Immich run in their own LXCs with GPU passthrough configured in Proxmox.
-- **VPN sidecar**: qbittorrent runs in gluetun's network namespace (WireGuard, `custom` provider). Traefik labels and the qbit port live on gluetun. A `qbittorrent` network alias on gluetun keeps *arr DNS lookups working. WG creds in `stack-arr/.env`.
+- **VPN sidecar**: qbittorrent runs in gluetun's network namespace (WireGuard, `custom` provider). Traefik labels and the qbit port live on gluetun. Watchtower skips gluetun: recreating it leaves qbittorrent in a dead network namespace. To update gluetun, run `docker compose pull gluetun && docker compose up -d gluetun qbittorrent` in `stack-arr`. A `qbittorrent` network alias on gluetun keeps *arr DNS lookups working. WG creds in `stack-arr/.env`.
 
 ## Proxmox LXC/VM Services (outside Docker)
 

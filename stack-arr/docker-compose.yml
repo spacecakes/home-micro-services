@@ -124,6 +124,8 @@ services:
       - 'traefik.http.routers.qbittorrent.rule=Host(`torrents.lundmark.tech`)'
       - 'traefik.http.routers.qbittorrent.middlewares=authelia@file'
       - 'traefik.http.services.qbittorrent.loadbalancer.server.port=8080'
+      # Recreating gluetun leaves qbittorrent in a dead network namespace
+      - 'com.centurylinklabs.watchtower.enable=false'
     # gluetun has its own HEALTHCHECK in the image — no need to redefine
 
   qbittorrent:
